@@ -117,7 +117,7 @@ public class HelperLayer extends View {
     void preview(int level, boolean eating) {
         forceLevel = level; forceSleep = false;
         previewPending = true; previewEat = eating;
-        if (eating) { bubble = "MAMPF!"; bubbleAge = 0.3f; }
+        if (eating) { bubble = "MUNCH!"; bubbleAge = 0.3f; }
         invalidate();
     }
 
@@ -202,7 +202,7 @@ public class HelperLayer extends View {
         }
         if (wakeTimer > 0) {
             wakeTimer -= dt;
-            if (wakeTimer <= 0) { fullness = 0; fullAt = 16 + rnd.nextInt(8); bubble = "HUCH!"; bubbleAge = 0; }
+            if (wakeTimer <= 0) { fullness = 0; fullAt = 16 + rnd.nextInt(8); bubble = "WHOOPS!"; bubbleAge = 0; }
         }
         boolean napping = napTimer > 0 || wakeTimer > 0;
         Item current = null;
@@ -242,10 +242,10 @@ public class HelperLayer extends View {
             if (current.t >= 1) {
                 items.remove(current);
                 fullness += 1f / fullAt;
-                if (fullness >= 1 && napTimer <= 0) { napTimer = 16 + rnd.nextFloat() * 8; bubble = "SATT!"; bubbleAge = 0; }
+                if (fullness >= 1 && napTimer <= 0) { napTimer = 16 + rnd.nextFloat() * 8; bubble = "FULL!"; bubbleAge = 0; }
                 if (current.state == 3) {
                     chewing = 0.8f;
-                    if (rnd.nextBoolean()) { bubble = rnd.nextBoolean() ? "MAMPF!" : "LECKER!"; bubbleAge = 0; }
+                    if (rnd.nextBoolean()) { bubble = rnd.nextBoolean() ? "MUNCH!" : "YUMMY!"; bubbleAge = 0; }
                     for (int k = 0; k < 6; k++) crumbs.add(new float[]{mouthX(), mouthY() + 2 * p, (20 + rnd.nextFloat() * 30) * p, 0, (rnd.nextFloat() - 0.5f) * 30 * p});
                     if (events != null) events.onCrunch();
                 } else {
@@ -261,7 +261,7 @@ public class HelperLayer extends View {
         chewing = Math.max(0, chewing - dt);
         bubbleAge += dt;
         if (bubbleAge > 1.6f) bubble = null;
-        if (bubble == null && queued >= 8 && rnd.nextInt(200) == 0) { bubble = "ZU VIELE!"; bubbleAge = 0; }
+        if (bubble == null && queued >= 8 && rnd.nextInt(200) == 0) { bubble = "TOO MANY!"; bubbleAge = 0; }
         for (Iterator<float[]> it = crumbs.iterator(); it.hasNext(); ) {
             float[] c = it.next();
             c[3] += dt; c[2] += 160 * p * dt; c[1] += c[2] * dt; c[0] += c[4] * dt;
@@ -413,67 +413,4 @@ public class HelperLayer extends View {
 
     private void px(Canvas c, float gx, float gy, float w, float h, int color) {
         paint.setColor(color);
-        rect.set(footX + gx * p, surfaceY + gy * p, footX + (gx + w) * p + 0.5f, surfaceY + (gy + h) * p + 0.5f);
-        c.drawRect(rect, paint);
-    }
-
-    /** Schluck: Kopf, dünner Körper, lange Beine und Arme – in Rasterzellen relativ zu den Füßen. */
-    private void drawHelper(Canvas c) {
-        int lv = level();
-        boolean sleep = sleeping() || napTimer > 0;
-        float stress = Math.min(3f, 1 + 0.28f * (lv - 1));
-        float bob = sleep ? 0 : (float) Math.sin(time * 5) * (0.4f + 0.25f * stress);
-        soft.setColor(0x40000000);
-        rect.set(footX - 5 * p, surfaceY - p * 0.6f, footX + 6 * p, surfaceY + p * 0.6f);
-        c.drawOval(rect, soft);
-        // lange Beine
-        px(c, -3, -11, 1.4f, 11, BODY_DARK);
-        px(c, 2, -11, 1.4f, 11, BODY_DARK);
-        px(c, -4, -1, 3, 1, INK); px(c, 2, -1, 3, 1, INK);
-        float bodyTop = -19 + bob;
-        float belly = 2.6f * Math.min(1, fullness);     // runder, je satter
-        px(c, -2.5f, bodyTop, 5, 8.5f, BODY);
-        if (belly > 0.3f) { px(c, -2.5f - belly / 2, bodyTop + 3, 5 + belly, 5f, BODY); px(c, -1.5f - belly / 2, bodyTop + 2, 3 + belly, 7f, BODY); }
-        px(c, -2.5f - belly / 2, bodyTop + 6.5f, 5 + belly, 2, BODY_DARK);
-        // rechter Arm hält den Schlauch (zur Hand oben vorn), linker Arm locker bzw. zum Mund beim Essen
-        for (int k = 0; k < 6; k++) px(c, 2.5f + k * 0.4f, bodyTop + 1 + k * 0.9f, 1, 1, BODY_DARK);
-        float reach = sleep ? 0 : armReach;
-        for (int k = 0; k < 8; k++) {
-            float bx = -3.5f - k * 0.35f + k * reach * 0.8f;
-            float by = bodyTop + 1 + k * (0.9f - 1.6f * reach);
-            px(c, bx, by, 1, 1, BODY_DARK);
-        }
-        float headTop = bodyTop - 9;
-        px(c, -5, headTop, 11, 9, BODY);
-        px(c, -5, headTop, 11, 1.2f, 0xFFB9CEFF);
-        if (sleep) {
-            px(c, -3, headTop + 3.5f, 2.2f, 0.6f, INK); px(c, 2, headTop + 3.5f, 2.2f, 0.6f, INK);
-        } else {
-            float eye = lv >= 5 ? 2.6f : 2f;
-            px(c, -3, headTop + 2.2f, eye, eye, 0xFFFFFFFF); px(c, 2, headTop + 2.2f, eye, eye, 0xFFFFFFFF);
-            px(c, -1.8f, headTop + 3f, 1, 1, INK); px(c, 3.2f, headTop + 3f, 1, 1, INK); // schaut nach rechts zum Band
-            if (lv >= 5) { px(c, -3.4f, headTop + 1.2f, 2.4f, 0.5f, INK); px(c, 2.2f, headTop + 0.8f, 2.4f, 0.5f, INK); }
-        }
-        float open = sleep ? 0.1f : chewing > 0 ? (((int) (chewing * 10)) % 2 == 0 ? 0.6f : 0.15f) : mouthOpen;
-        float mh = 0.6f + 2.4f * open, mw = 2 + 1.2f * open;
-        px(c, 3 - mw / 2 + 0.5f, headTop + 6.2f - mh / 2 + 0.8f, mw, mh, INK);
-        if (!sleep && lv >= 5) {
-            float sy = headTop + 1 + (sweatPhase * 6 % 5);
-            px(c, -6.5f, sy, 0.9f, 1.3f, 0xFF9FD3FF);
-        }
-        if (sleep) {
-            paint.setColor(0xFF6E7BA8);
-            boolean big = ((int) (time * 1.5f)) % 2 == 0 || forceLevel != null;
-            PixelText.draw(c, big ? "ZZ" : "Z", footX + 7 * p, surfaceY + (headTop - 4) * p, p * (big ? 0.6f : 0.5f), paint);
-        }
-        if (bubble != null && !sleep) {
-            float gc = p * 0.5f, tw = PixelText.measure(bubble, gc), pad = p * 1.2f;
-            float bx = footX + 8 * p, by = surfaceY + (headTop - 7) * p;
-            soft.setColor(0xFF9CBDFF);
-            rect.set(bx, by, bx + tw + 2 * pad, by + 7 * gc + 2 * pad);
-            c.drawRoundRect(rect, p * 1.5f, p * 1.5f, soft);
-            paint.setColor(INK);
-            PixelText.draw(c, bubble, bx + pad, by + pad, gc, paint);
-        }
-    }
-}
+        rect.set(footX + gx * p, surfaceY + gy * p, footX + (gx + w) * p + 0.5f, surfaceY + (gy
