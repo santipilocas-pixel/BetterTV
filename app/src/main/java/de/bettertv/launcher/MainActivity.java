@@ -120,7 +120,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
             @Override public void onBump() { sound.bump(); }
             @Override public void onLand() { sound.land(); }
             @Override public void onLevelUp(int level) { sound.levelUp(); }
-            @Override public void onTalk(String text) { if (!text.startsWith("IIII")) sound.talk(text); }
+            @Override public void onTalk(String text) { if (!text.startsWith("EEEE")) sound.talk(text); }
             @Override public void onScream() { sound.scream(); }
             @Override public void onStartle() { sound.startle(); }
             @Override public void onCrumble(float x, float y, float size, int color) { helper.addPiece(0, x, y); }
@@ -148,7 +148,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
         helper.attach(mascot, dockList, new HelperLayer.Events() {
             @Override public void onSuck() { sound.suck(); }
             @Override public void onCrunch() { sound.crunch(); }
-            @Override public void onNapOver() { if (!mascot.isSleeping()) mascot.say("Wake up, Schluck!"); }
+            @Override public void onNapOver() { if (!mascot.isSleeping()) mascot.say("Wake up, buddy!"); }
         });
     }
 
