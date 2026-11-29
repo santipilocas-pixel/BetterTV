@@ -11,8 +11,8 @@ android {
         applicationId 'de.bettertv.launcher'
         minSdk 21
         targetSdk 35
-        versionCode 41
-        versionName "5.5"
+        versionCode 42
+        versionName "5.6"
     }
 
     // Release-Signatur nur aus Umgebungsvariablen (GitHub-Secrets), nie im Repo.
