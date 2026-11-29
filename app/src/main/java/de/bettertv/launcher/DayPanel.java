@@ -13,13 +13,13 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
-/** Füllt das "HEUTE"-Feld: Tageswetter und die nächsten Termine. */
+/** Fills the "TODAY" panel: weather for the day and the next appointments. */
 final class DayPanel {
     private DayPanel() {}
 
     static final int MAX_ROWS = 4;
 
-    /** Termine, die noch nicht vorbei sind (ganztägige immer). */
+    /** Appointments that are not over yet (all-day ones always). */
     static List<CalendarIcs.Event> upcoming(List<CalendarIcs.Event> all, long now) {
         List<CalendarIcs.Event> out = new ArrayList<>();
         if (all == null) return out;
@@ -29,25 +29,25 @@ final class DayPanel {
 
     static String weatherLine(Weather.Daily d) {
         String desc = Weather.describe(d.code);
-        String range = Math.round(d.min) + "° bis " + Math.round(d.max) + "°";
+        String range = Math.round(d.min) + "° to " + Math.round(d.max) + "°";
         return desc.isEmpty() ? range : desc + ", " + range;
     }
 
     static void style(View panel) {
         float d = panel.getResources().getDisplayMetrics().density;
         android.graphics.drawable.GradientDrawable fill = new android.graphics.drawable.GradientDrawable();
-        fill.setColor(0xF2212328);            // dunkles Glas, deckend genug für Himmel & Wolken
+        fill.setColor(0xF2212328);            // dark glass, opaque enough for sky & clouds
         fill.setCornerRadius(18 * d);
         android.graphics.drawable.LayerDrawable bg = new android.graphics.drawable.LayerDrawable(
                 new android.graphics.drawable.Drawable[]{fill, new AbendTile(d, 18, true)});
-        int m = Math.round(AbendTile.GLOW_DP * d);   // Füllung genau innerhalb der orangen Linie
+        int m = Math.round(AbendTile.GLOW_DP * d);   // fill exactly inside the orange line
         bg.setLayerInset(0, m, m, m, m);
         panel.setBackground(bg);
     }
 
     /**
-     * @param daily    null = (noch) kein Wetter
-     * @param events   null = kein Kalender verbunden
+     * @param daily    null = no weather (yet)
+     * @param events   null = no calendar connected
      */
     static void bind(View panel, Weather.Daily daily, List<CalendarIcs.Event> events, boolean calendarError, long now) {
         Context c = panel.getContext();
@@ -60,7 +60,7 @@ final class DayPanel {
             weather.setText(weatherLine(daily));
             boolean showRain = daily.rain >= 10;
             rain.setVisibility(showRain ? View.VISIBLE : View.GONE);
-            if (showRain) rain.setText((daily.rain >= 50 ? "Schirm mitnehmen · Regen " : "Regenrisiko ") + daily.rain + " %");
+            if (showRain) rain.setText((daily.rain >= 50 ? "Take an umbrella · Rain " : "Chance of rain ") + daily.rain + " %");
         } else {
             weather.setVisibility(View.GONE);
             rain.setVisibility(View.GONE);
@@ -71,13 +71,13 @@ final class DayPanel {
         list.removeAllViews();
         float dens = c.getResources().getDisplayMetrics().density;
         if (events == null) {
-            list.addView(note(c, calendarError ? "Kalender gerade nicht erreichbar"
-                    : "Kalender über die Handy-App verbinden (⚙︎)", rounded));
+            list.addView(note(c, calendarError ? "Calendar currently unreachable"
+                    : "Connect a calendar via the phone app (⚙︎)", rounded));
             return;
         }
         List<CalendarIcs.Event> next = upcoming(events, now);
         if (next.isEmpty()) {
-            list.addView(note(c, events.isEmpty() ? "Keine Termine – genieß den Tag." : "Für heute alles erledigt.", rounded));
+            list.addView(note(c, events.isEmpty() ? "No appointments – enjoy your day." : "All done for today.", rounded));
             return;
         }
         int rows = next.size() > MAX_ROWS ? MAX_ROWS - 1 : next.size();
@@ -97,7 +97,7 @@ final class DayPanel {
             boolean now_ = !e.allDay && e.start <= now;
             row.addView(time, new LinearLayout.LayoutParams(Math.round(56 * dens), LinearLayout.LayoutParams.WRAP_CONTENT));
             TextView title = new TextView(c);
-            title.setText(e.title.isEmpty() ? "(ohne Titel)" : now_ ? "Jetzt: " + e.title : e.title);
+            title.setText(e.title.isEmpty() ? "(no title)" : now_ ? "Now: " + e.title : e.title);
             title.setTextColor(0xFFFFFFFF);
             title.setTextSize(14);
             title.setTypeface(rounded);
@@ -108,7 +108,7 @@ final class DayPanel {
             list.addView(row);
         }
         if (rows < next.size()) {
-            TextView more = note(c, "+ " + (next.size() - rows) + " weitere", rounded);
+            TextView more = note(c, "+ " + (next.size() - rows) + " more", rounded);
             more.setPadding(0, Math.round(6 * dens), 0, 0);
             list.addView(more);
         }
@@ -126,10 +126,10 @@ final class DayPanel {
     private static String clock(long millis) {
         Calendar cal = Calendar.getInstance();
         cal.setTimeInMillis(millis);
-        return String.format(Locale.GERMANY, "%02d:%02d", cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE));
+        return String.format(Locale.ENGLISH, "%02d:%02d", cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE));
     }
 
-    /** Zeigt das Feld? morgens = 5 bis 11 Uhr. */
+    /** Show the panel? mornings = 5 to 11 am. */
     static boolean visible(String mode, int hour) {
         if ("aus".equals(mode)) return false;
         if ("immer".equals(mode)) return true;
