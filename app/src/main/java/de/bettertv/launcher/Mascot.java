@@ -262,7 +262,7 @@ public class Mascot extends View {
     private static final String[] CHATTER = {
             "Let's go!", "Whee!", "Collect stars!", "Pixel power!", "I'm running for you!",
             "Beautiful day today!", "Hop hop!", "Who wants to play?", "Press a color button!",
-            "Hi Santi!", "I'm running on a jailbroken PlayStation 4!"
+            "Hi Santi!", "I'm running on a PlayStation 4!"
     };
 
     private String chatterLine() {
@@ -322,7 +322,7 @@ public class Mascot extends View {
     void previewHit() {
         preview(Emote.NONE, false);
         hitTimer = 0.6f;
-        speech = "IIIIIH!";
+        speech = "EEEEEK!";
         speechStart = SystemClock.uptimeMillis();
         carX = HERO_X - 16;
         jumpY = 2;
@@ -711,7 +711,7 @@ public class Mascot extends View {
             hits++;
             chasing = false;
             stumble = 0;
-            say("IIIIIH!");
+            say("EEEEEK!");
             showEmote(Emote.BANG);
             if (events != null) events.onScream();
             vy = 20;
