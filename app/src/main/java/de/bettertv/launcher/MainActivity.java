@@ -27,8 +27,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Startansicht: Hintergrundbild, Uhr, Wetter und ein Glas-Dock mit den wichtigsten Apps,
- * dazu "Alle Apps" und "Einstellungen". Alles andere bleibt aus dem Blick.
+ * Home screen: wallpaper, clock, weather and a glass dock with the most important apps,
+ * plus "All apps" and "Settings". Everything else stays out of sight.
  */
 public class MainActivity extends Activity implements TileAdapter.Listener {
 
@@ -148,11 +148,11 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
         helper.attach(mascot, dockList, new HelperLayer.Events() {
             @Override public void onSuck() { sound.suck(); }
             @Override public void onCrunch() { sound.crunch(); }
-            @Override public void onNapOver() { if (!mascot.isSleeping()) mascot.say("Aufwachen, Schluck!"); }
+            @Override public void onNapOver() { if (!mascot.isSleeping()) mascot.say("Wake up, Schluck!"); }
         });
     }
 
-    /** Animationsstufe: voll / sparsam (Himmel steht, weniger Bilder) / aus (Standbild). */
+    /** Animation level: full / reduced (sky stands still, fewer frames) / off (still image). */
     private void applyAnimations() {
         if (!abend) return;
         String mode = prefs.animations();
@@ -169,15 +169,15 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
 
     private String gameWeatherLabel() {
         switch (prefs.gameWeather()) {
-            case "regen": return "Regen";
-            case "schnee": return "Schnee";
-            case "sonne": return "Sonne";
-            case "aus": return "Aus";
-            default: return "Echt";
+            case "regen": return "Rain";
+            case "schnee": return "Snow";
+            case "sonne": return "Sun";
+            case "aus": return "Off";
+            default: return "Real";
         }
     }
 
-    /** Echtes Wetter (WMO-Code) bzw. Auswahl in den Einstellungen -> Wetter im Spiel. */
+    /** Real weather (WMO code) or the choice in Settings -> Weather in game. */
     private void applyGameWeather() {
         if (!abend || mascot == null) return;
         String mode = prefs.gameWeather();
@@ -194,7 +194,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
         helper.setWeather(w);
     }
 
-    /** WMO-Wettercode -> Spielwetter (Sonne nur tagsüber). */
+    /** WMO weather code -> game weather (sun only during the day). */
     static int gameWeatherFor(int code, int hour) {
         if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return Mascot.RAIN;
         if ((code >= 71 && code <= 77) || code == 85 || code == 86) return Mascot.SNOW;
@@ -204,54 +204,54 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
 
     private void chooseGameWeather() {
         String current = prefs.gameWeather();
-        Sheet sheet = new Sheet(this, "Wetter im Spiel");
-        String[][] options = {{"echt", "Echt (wie draußen)"}, {"regen", "Regen"}, {"schnee", "Schnee"}, {"sonne", "Sonne"}, {"aus", "Aus"}};
+        Sheet sheet = new Sheet(this, "Weather in game");
+        String[][] options = {{"echt", "Real (like outside)"}, {"regen", "Rain"}, {"schnee", "Snow"}, {"sonne", "Sun"}, {"aus", "Off"}};
         for (String[] o : options) {
             Runnable pick = () -> { prefs.setGameWeather(o[0]); applyGameWeather(); };
             if (o[0].equals(current)) sheet.primary("✓  " + o[1], pick); else sheet.button(o[1], pick);
         }
-        sheet.button("Abbrechen", null).show();
+        sheet.button("Cancel", null).show();
     }
 
     private void chooseAnimations() {
         String current = prefs.animations();
-        Sheet sheet = new Sheet(this, "Animationen");
-        String[][] options = {{"voll", "Voll"}, {"sparsam", "Sparsam (schont ältere Fernseher)"}, {"aus", "Aus (Standbild)"}};
+        Sheet sheet = new Sheet(this, "Animations");
+        String[][] options = {{"voll", "Full"}, {"sparsam", "Reduced (easier on older TVs)"}, {"aus", "Off (still image)"}};
         for (String[] o : options) {
             Runnable pick = () -> { prefs.setAnimations(o[0]); applyAnimations(); };
             if (o[0].equals(current)) sheet.primary("✓  " + o[1], pick); else sheet.button(o[1], pick);
         }
-        sheet.button("Abbrechen", null).show();
+        sheet.button("Cancel", null).show();
     }
 
-    /** "Weiter mit"-Knopf im Stil der Kacheln (bei Glas-Symbolen nur Umrandung). */
+    /** "Continue with" button in the style of the tiles (outline only for glass icons). */
     private void applyPillStyle() {
         float d = getResources().getDisplayMetrics().density;
-        boolean glass = IconStyle.freeStanding(prefs.iconStyle()); // ohne Kachel -> Knopf nur mit Umrandung
+        boolean glass = IconStyle.freeStanding(prefs.iconStyle()); // no tile -> button with outline only
         continueButton.setBackground(new AbendTile(d, -1, glass));
         continueLabel.setTextColor(glass ? 0xFFFFFFFF : AbendTile.INK);
         ((TextView) findViewById(R.id.continue_caption)).setTextColor(glass ? 0xFFA9ADB5 : AbendTile.INK_SOFT);
     }
 
-    /** Begrüßung je nach Tageszeit, zweite Zeile mit orangem Schlusswort. */
+    /** Greeting by time of day, second line with an orange last word. */
     static CharSequence greetingFor(int hour) {
-        String first = hour >= 5 && hour < 11 ? "Guten Morgen." : hour < 17 && hour >= 11 ? "Guten Tag."
-                : hour < 22 && hour >= 17 ? "Guten Abend." : "Gute Nacht.";
-        String second = hour >= 22 || hour < 5 ? "Noch eine Folge?" : "Was läuft heute?";
+        String first = hour >= 5 && hour < 11 ? "Good morning." : hour < 17 && hour >= 11 ? "Good afternoon."
+                : hour < 22 && hour >= 17 ? "Good evening." : "Good night.";
+        String second = hour >= 22 || hour < 5 ? "Another episode?" : "What's on today?";
         android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder(first + "\n" + second);
         int lastWord = sb.toString().lastIndexOf(' ') + 1;
         sb.setSpan(new android.text.style.ForegroundColorSpan(AbendTile.ORANGE), lastWord, sb.length(), 0);
-        sb.setSpan(new android.text.style.ForegroundColorSpan(0xFF8FB4FF), 0, first.length(), 0); // wie das Datum
+        sb.setSpan(new android.text.style.ForegroundColorSpan(0xFF8FB4FF), 0, first.length(), 0); // like the date
         return sb;
     }
 
     private void updateClock() {
         if (!abend) return;
         java.util.Calendar now = java.util.Calendar.getInstance();
-        pixelClock.setText(String.format(java.util.Locale.GERMAN, "%02d:%02d",
+        pixelClock.setText(String.format(java.util.Locale.ENGLISH, "%02d:%02d",
                 now.get(java.util.Calendar.HOUR_OF_DAY), now.get(java.util.Calendar.MINUTE)));
         pixelClock.tick();
-        pixelDate.setText(new java.text.SimpleDateFormat("EEEE, d. MMMM", java.util.Locale.GERMAN).format(now.getTime()));
+        pixelDate.setText(new java.text.SimpleDateFormat("EEEE, MMMM d", java.util.Locale.ENGLISH).format(now.getTime()));
         greeting.setText(greetingFor(now.get(java.util.Calendar.HOUR_OF_DAY)));
         if (now.get(java.util.Calendar.SECOND) == 0) updateDay(false);
         if (sound != null && now.get(java.util.Calendar.SECOND) == 0) {
@@ -279,7 +279,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
     protected void onResume() {
         super.onResume();
         reloadDock();
-        if (!abend) findViewById(R.id.root).post(this::applyWallpaper); // falls ein neues Bild abgelegt wurde
+        if (!abend) findViewById(R.id.root).post(this::applyWallpaper); // in case a new image was placed
         main.removeCallbacks(weatherTick);
         main.post(weatherTick);
         main.removeCallbacks(clockTick);
@@ -295,7 +295,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
         super.onPause();
         main.removeCallbacks(weatherTick);
         main.removeCallbacks(clockTick);
-        if (sound != null) { sound.pauseMusic(); sound.stopEngine(); } // Netflix & Co. bekommen Ruhe
+        if (sound != null) { sound.pauseMusic(); sound.stopEngine(); } // peace and quiet for Netflix & co.
     }
 
     @Override
@@ -306,7 +306,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
         if (sound != null) sound.release();
     }
 
-    /** Zurück bleibt auf der Startseite; Zifferntasten 1–9 starten die Apps im Dock. */
+    /** Back stays on the home screen; number keys 1-9 start the apps in the dock. */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         int code = event.getKeyCode();
@@ -314,7 +314,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
             if (event.getAction() == KeyEvent.ACTION_UP) { focusKey = null; focusDock(0); }
             return true;
         }
-        // Farbtasten (sonst kaum gebraucht) und 0: selbst spielen / springen
+        // Color keys (rarely needed otherwise) and 0: play yourself / jump
         boolean colorKey = code == KeyEvent.KEYCODE_PROG_RED || code == KeyEvent.KEYCODE_PROG_GREEN
                 || code == KeyEvent.KEYCODE_PROG_YELLOW || code == KeyEvent.KEYCODE_PROG_BLUE || code == KeyEvent.KEYCODE_0;
         if (colorKey && mascot != null) {
@@ -344,7 +344,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
         List<AppEntry> all = AppLoader.load(this, prefs);
         List<AppEntry> dock = AppLoader.dock(all);
         if (abend) {
-            // "Alle Apps" und "Einstellungen" als letzte Kacheln
+            // "All apps" and "Settings" as the last tiles
             float dens = getResources().getDisplayMetrics().density;
             dock.add(new AppEntry(KEY_ALL, getString(R.string.all_apps), "", null,
                     new GlassGlyph(getResources().getDrawable(R.drawable.ic_apps), dens), null, false));
@@ -381,7 +381,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
         if (dockLabel != null) dockLabel.setText(entry.label);
         if (abend) {
             dockList.smoothScrollToPosition(Math.max(0, adapter.indexOf(entry.key)));
-            // Maskottchen schaut zur gewählten Kachel
+            // Mascot looks at the selected tile
             View f = getCurrentFocus();
             if (f != null && mascot != null) {
                 int[] a = new int[2], b = new int[2];
@@ -409,15 +409,15 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
         AppMenu.show(this, prefs, entry, this::reloadDock);
     }
 
-    // --- Einstellungen ------------------------------------------------------
+    // --- Settings -----------------------------------------------------------
 
     private void showSettings() {
-        String city = prefs.city().isEmpty() ? "nicht gesetzt" : prefs.city();
+        String city = prefs.city().isEmpty() ? "not set" : prefs.city();
         new Sheet(this, getString(R.string.settings))
-                .button("Design: " + (abend ? "Abend" : "Glas (Hintergrundbild)"), this::chooseDesign)
-                .button("Animationen: " + ("aus".equals(prefs.animations()) ? "Aus" : "sparsam".equals(prefs.animations()) ? "Sparsam" : "Voll"), this::chooseAnimations)
-                .button("Wetter im Spiel: " + gameWeatherLabel(), this::chooseGameWeather)
-                .button("Musik & Sounds: " + (prefs.soundOn() ? "an" : "aus") + " – wechseln", () -> {
+                .button("Design: " + (abend ? "Evening" : "Glass (wallpaper)"), this::chooseDesign)
+                .button("Animations: " + ("aus".equals(prefs.animations()) ? "Off" : "sparsam".equals(prefs.animations()) ? "Reduced" : "Full"), this::chooseAnimations)
+                .button("Weather in game: " + gameWeatherLabel(), this::chooseGameWeather)
+                .button("Music & sounds: " + (prefs.soundOn() ? "on" : "off") + " – toggle", () -> {
                     prefs.setSoundOn(!prefs.soundOn());
                     if (sound != null) {
                         sound.setEnabled(prefs.soundOn());
@@ -425,59 +425,59 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
                         if (prefs.soundOn() && mascot != null && !mascot.isSleeping() && !mascot.isPaused()) sound.startEngine();
                     }
                 })
-                .button("App-Symbole: " + IconStyle.label(prefs.iconStyle()), this::chooseIconStyle)
-                .button("Wetter-Ort: " + city, this::askCity)
-                .button("Tagesübersicht: " + overviewLabel(prefs.overview()), this::chooseOverview)
-                .button("Handy-Fernbedienung", this::showRemoteInfo)
-                .button("Hintergrundbild", this::showWallpaperInfo)
-                .button("Ausgeblendete Apps (" + prefs.hidden().size() + ")", this::showHidden)
-                .button("Android-Einstellungen", () -> AppMenu.tryStart(this, new Intent(Settings.ACTION_SETTINGS)))
-                .button("Standard-Startbildschirm", () -> {
+                .button("App icons: " + IconStyle.label(prefs.iconStyle()), this::chooseIconStyle)
+                .button("Weather location: " + city, this::askCity)
+                .button("Daily overview: " + overviewLabel(prefs.overview()), this::chooseOverview)
+                .button("Phone remote", this::showRemoteInfo)
+                .button("Wallpaper", this::showWallpaperInfo)
+                .button("Hidden apps (" + prefs.hidden().size() + ")", this::showHidden)
+                .button("Android settings", () -> AppMenu.tryStart(this, new Intent(Settings.ACTION_SETTINGS)))
+                .button("Default home screen", () -> {
                     if (!AppMenu.tryStart(this, new Intent(Settings.ACTION_HOME_SETTINGS))) {
-                        Toast.makeText(this, "Auf diesem Gerät per Einrichtungs-Skript (siehe Anleitung)",
+                        Toast.makeText(this, "On this device, use the setup script (see the guide)",
                                 Toast.LENGTH_LONG).show();
                     }
                 })
-                .button("Fertig", null)
+                .button("Done", null)
                 .show();
     }
 
     private void showHidden() {
         Set<String> hidden = prefs.hidden();
         if (hidden.isEmpty()) {
-            Toast.makeText(this, "Keine ausgeblendeten Apps", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "No hidden apps", Toast.LENGTH_SHORT).show();
             return;
         }
         Map<String, String> all = AppLoader.allLabels(this);
-        Sheet sheet = new Sheet(this, "Wieder anzeigen");
+        Sheet sheet = new Sheet(this, "Show again");
         for (String key : hidden) {
             String label = all.get(key);
-            sheet.button(label != null ? label : key + " (deinstalliert)", () -> {
+            sheet.button(label != null ? label : key + " (uninstalled)", () -> {
                 Set<String> h = prefs.hidden();
                 h.remove(key);
                 prefs.setHidden(h);
                 reloadDock();
             });
         }
-        sheet.button("Abbrechen", null).show();
+        sheet.button("Cancel", null).show();
     }
 
-    /** Alle Designs auf einen Blick, das aktive ist markiert. */
+    /** All designs at a glance, the active one is marked. */
     private void chooseDesign() {
         String current = prefs.design();
-        Sheet sheet = new Sheet(this, "Design wählen");
-        String[][] options = {{"abend", "Abend (Begrüßung, Pixel, Kacheln)"}, {"glas", "Glas (Hintergrundbild, Glas-Dock)"}};
+        Sheet sheet = new Sheet(this, "Choose design");
+        String[][] options = {{"abend", "Evening (greeting, pixels, tiles)"}, {"glas", "Glass (wallpaper, glass dock)"}};
         for (String[] o : options) {
             Runnable pick = () -> { if (!o[0].equals(prefs.design())) { prefs.setDesign(o[0]); recreate(); } };
             if (o[0].equals(current)) sheet.primary("✓  " + o[1], pick); else sheet.button(o[1], pick);
         }
-        sheet.button("Abbrechen", null).show();
+        sheet.button("Cancel", null).show();
     }
 
-    /** Alle Symbol-Stile auf einen Blick, der aktive ist markiert. */
+    /** All icon styles at a glance, the active one is marked. */
     private void chooseIconStyle() {
         String current = prefs.iconStyle();
-        Sheet sheet = new Sheet(this, "App-Symbole wählen");
+        Sheet sheet = new Sheet(this, "Choose app icons");
         for (String style : IconStyle.ALL) {
             Runnable pick = () -> {
                 prefs.setIconStyle(style);
@@ -487,33 +487,33 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
             String label = IconStyle.label(style);
             if (style.equals(current)) sheet.primary("✓  " + label, pick); else sheet.button(label, pick);
         }
-        sheet.button("Abbrechen", null).show();
+        sheet.button("Cancel", null).show();
     }
 
     private void showRemoteInfo() {
         String url = de.bettertv.launcher.remote.RemoteService.url();
         int paired = de.bettertv.launcher.remote.RemoteService.pairedCount(this);
-        Sheet sheet = new Sheet(this, "Handy-Fernbedienung")
-                .message(url == null ? "Fernbedienung nicht aktiv – keine Netzwerkverbindung oder kein freier Port."
-                        : "Am Handy im selben WLAN öffnen:\n\n" + url
-                        + "\n\nDie PIN zum Koppeln erscheint dann hier auf dem Fernseher."
-                        + (paired > 0 ? "\n\nGekoppelt: " + paired + (paired == 1 ? " Gerät" : " Geräte") : ""));
+        Sheet sheet = new Sheet(this, "Phone remote")
+                .message(url == null ? "Remote not active – no network connection or no free port."
+                        : "Open on your phone, on the same Wi-Fi:\n\n" + url
+                        + "\n\nThe pairing PIN will then appear here on the TV."
+                        + (paired > 0 ? "\n\nPaired: " + paired + (paired == 1 ? " device" : " devices") : ""));
         if (paired > 0) {
-            sheet.button("Alle Handys trennen", () -> {
+            sheet.button("Disconnect all phones", () -> {
                 de.bettertv.launcher.remote.RemoteService.unpairAll(this);
-                Toast.makeText(this, "Getrennt", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Disconnected", Toast.LENGTH_SHORT).show();
             });
         }
-        sheet.button("Fertig", null).show();
+        sheet.button("Done", null).show();
     }
 
     private void showWallpaperInfo() {
         File f = Wallpaper.customFile(this);
         String path = f != null ? f.getAbsolutePath().replace("/storage/emulated/0", "/sdcard") : "?";
-        new Sheet(this, "Hintergrundbild")
-                .message("Eigenes Bild (JPG oder PNG, am besten 1920 × 1080) vom Computer aus ablegen:\n\n"
-                        + "adb push bild.jpg " + path + "\n\nDanach einmal Home drücken.")
-                .button("Fertig", null)
+        new Sheet(this, "Wallpaper")
+                .message("Place your own image (JPG or PNG, ideally 1920 × 1080) from a computer:\n\n"
+                        + "adb push image.jpg " + path + "\n\nThen press Home once.")
+                .button("Done", null)
                 .show();
     }
 
@@ -522,7 +522,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         input.setImeOptions(EditorInfo.IME_ACTION_DONE);
         input.setSingleLine(true);
-        input.setHint("z. B. Hamburg");
+        input.setHint("e.g. New York");
         input.setText(prefs.city());
         input.setSelectAllOnFocus(true);
         input.setTextColor(color(R.color.text));
@@ -532,12 +532,12 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
         input.setBackgroundResource(R.drawable.sheet_input);
         int pad = Math.round(14 * getResources().getDisplayMetrics().density);
         input.setPadding(pad, pad, pad, pad);
-        new Sheet(this, "Ort für das Wetter")
-                .message("Nur dieser Ort wird an Open-Meteo gesendet.")
+        new Sheet(this, "Location for the weather")
+                .message("Only this location is sent to Open-Meteo.")
                 .extra(input)
-                .primary("Speichern", () -> saveCity(input.getText().toString()))
-                .button("Kein Wetter anzeigen", () -> { prefs.clearLocation(); refreshWeather(); })
-                .button("Abbrechen", null)
+                .primary("Save", () -> saveCity(input.getText().toString()))
+                .button("Don't show weather", () -> { prefs.clearLocation(); refreshWeather(); })
+                .button("Cancel", null)
                 .show();
         input.requestFocus();
     }
@@ -550,7 +550,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
                 Weather.Place place = Weather.geocode(query);
                 main.post(() -> {
                     if (place == null) {
-                        Toast.makeText(this, "Ort nicht gefunden", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Location not found", Toast.LENGTH_SHORT).show();
                     } else {
                         prefs.setLocation(place.name, place.lat, place.lon);
                     }
@@ -558,7 +558,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
                 });
             } catch (Exception e) {
                 main.post(() -> {
-                    Toast.makeText(this, "Keine Verbindung", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "No connection", Toast.LENGTH_SHORT).show();
                     refreshWeather();
                 });
             }
@@ -570,7 +570,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
     private void showWeather(String temp, String text) {
         weatherShown = !temp.isEmpty();
         if (abend) {
-            // Pixel-Schrift: ohne Ort/Stadt, kurz und knapp
+            // Pixel font: no place/city, short and to the point
             pixelWeather.setText(temp.isEmpty() ? "" : temp + " " + text.split(" · ")[0]);
         } else {
             weatherTemp.setText(temp);
@@ -578,7 +578,7 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
         }
     }
 
-    // --- Wetter -------------------------------------------------------------
+    // --- Weather ------------------------------------------------------------
 
     private void refreshWeather() {
         if (!prefs.hasLocation()) {
@@ -604,14 +604,14 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
         });
     }
 
-    // --- Tagesübersicht ("HEUTE"): Tageswetter + Termine ---------------------
+    // --- Daily overview ("TODAY"): day weather + appointments ------------------
 
     private static final long DAY_REFRESH_MS = 15 * 60 * 1000L;
     private static final int MAX_ICS_BYTES = 2 * 1024 * 1024;
 
     private View dayPanel;
     private Weather.Daily daily;
-    private java.util.List<CalendarIcs.Event> dayEvents; // null = kein Kalender
+    private java.util.List<CalendarIcs.Event> dayEvents; // null = no calendar
     private boolean calendarError, dayLoading;
     private long dayFetchedFor, dayFetchedAt;
 
@@ -620,25 +620,25 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
     };
 
     private static String overviewLabel(String mode) {
-        return "immer".equals(mode) ? "Immer" : "aus".equals(mode) ? "Aus" : "Morgens";
+        return "immer".equals(mode) ? "Always" : "aus".equals(mode) ? "Off" : "Mornings";
     }
 
     private void chooseOverview() {
         String current = prefs.overview();
-        Sheet sheet = new Sheet(this, "Tagesübersicht")
-                .message("Wetter für den Tag und deine Termine von heute."
+        Sheet sheet = new Sheet(this, "Daily overview")
+                .message("Weather for the day and your appointments for today."
                         + (prefs.calendarUrl().isEmpty()
-                        ? "\n\nKalender verbinden: in der Handy-App auf ⚙︎ tippen und die iCal-Adresse "
-                        + "aus Google Kalender einfügen." : "\n\nKalender ist verbunden."));
-        String[][] options = {{"morgens", "Morgens (5 bis 11 Uhr)"}, {"immer", "Immer"}, {"aus", "Aus"}};
+                        ? "\n\nConnect a calendar: tap ⚙︎ in the phone app and paste the iCal address "
+                        + "from Google Calendar." : "\n\nCalendar is connected."));
+        String[][] options = {{"morgens", "Mornings (5 to 11 am)"}, {"immer", "Always"}, {"aus", "Off"}};
         for (String[] o : options) {
             Runnable pick = () -> prefs.setOverview(o[0]);
             if (o[0].equals(current)) sheet.primary("✓  " + o[1], pick); else sheet.button(o[1], pick);
         }
         if (!prefs.calendarUrl().isEmpty()) {
-            sheet.button("Kalender trennen", () -> prefs.setCalendarUrl(""));
+            sheet.button("Disconnect calendar", () -> prefs.setCalendarUrl(""));
         }
-        sheet.button("Abbrechen", null).show();
+        sheet.button("Cancel", null).show();
     }
 
     private void updateDay(boolean force) {
@@ -686,14 +686,14 @@ public class MainActivity extends Activity implements TileAdapter.Listener {
                 if (fd != null || !loc) daily = fd;
                 if (url.isEmpty()) { dayEvents = null; calendarError = false; }
                 else if (fev != null) { dayEvents = fev; calendarError = false; }
-                else if (ferr && dayEvents == null) calendarError = true; // alte Termine behalten
-                if (!url.equals(prefs.calendarUrl())) { updateDay(true); return; } // inzwischen geändert
+                else if (ferr && dayEvents == null) calendarError = true; // keep old appointments
+                if (!url.equals(prefs.calendarUrl())) { updateDay(true); return; } // changed in the meantime
                 updateDay(false);
             });
         });
     }
 
-    @SuppressWarnings("deprecation") // Context#getColor gibt es erst ab Android 6
+    @SuppressWarnings("deprecation") // Context#getColor only exists from Android 6
     private int color(int id) {
         return getResources().getColor(id);
     }
