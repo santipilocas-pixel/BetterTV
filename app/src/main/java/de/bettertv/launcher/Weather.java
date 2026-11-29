@@ -13,8 +13,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
- * Wetter über Open-Meteo (open-meteo.com): kostenlos, ohne API-Schlüssel, ohne Konto.
- * Es wird nur der Ort (Koordinaten) übertragen.
+ * Weather via Open-Meteo (open-meteo.com): free, no API key, no account.
+ * Only the location (coordinates) is transmitted.
  */
 final class Weather {
     private Weather() {}
@@ -32,7 +32,7 @@ final class Weather {
         Current(double temperature, int code) { this.temperature = temperature; this.code = code; }
     }
 
-    /** Vorhersage für heute: Höchst-/Tiefstwert, Wettercode, Regenwahrscheinlichkeit (%). */
+    /** Forecast for today: high/low, weather code, chance of rain (%). */
     static final class Daily {
         final double max, min; final int code, rain;
         Daily(double max, double min, int code, int rain) { this.max = max; this.min = min; this.code = code; this.rain = rain; }
@@ -51,13 +51,13 @@ final class Weather {
                     d.getJSONArray("weather_code").getInt(0),
                     rain == null || rain.isNull(0) ? -1 : rain.getInt(0));
         } catch (org.json.JSONException e) {
-            throw new IOException("Ungültige Antwort", e);
+            throw new IOException("Invalid response", e);
         }
     }
 
-    /** Ort per Name suchen. Liefert null, wenn nichts gefunden wurde. */
+    /** Search for a place by name. Returns null if nothing was found. */
     static Place geocode(String query) throws IOException {
-        String url = "https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&format=json&name="
+        String url = "https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name="
                 + URLEncoder.encode(query.trim(), "UTF-8");
         try {
             JSONObject json = new JSONObject(get(url));
@@ -66,7 +66,7 @@ final class Weather {
             JSONObject r = results.getJSONObject(0);
             return new Place(r.getString("name"), r.getDouble("latitude"), r.getDouble("longitude"));
         } catch (org.json.JSONException e) {
-            throw new IOException("Ungültige Antwort", e);
+            throw new IOException("Invalid response", e);
         }
     }
 
@@ -78,7 +78,7 @@ final class Weather {
             JSONObject cur = new JSONObject(get(url)).getJSONObject("current");
             return new Current(cur.getDouble("temperature_2m"), cur.getInt("weather_code"));
         } catch (org.json.JSONException e) {
-            throw new IOException("Ungültige Antwort", e);
+            throw new IOException("Invalid response", e);
         }
     }
 
@@ -87,29 +87,29 @@ final class Weather {
         return rounded + "°";
     }
 
-    /** WMO-Wettercode → kurze deutsche Beschreibung. */
+    /** WMO weather code -> short English description. */
     static String describe(int code) {
         switch (code) {
-            case 0: return "Klar";
-            case 1: return "Überwiegend klar";
-            case 2: return "Teilweise bewölkt";
-            case 3: return "Bedeckt";
-            case 45: case 48: return "Nebel";
-            case 51: case 53: case 55: return "Nieselregen";
-            case 56: case 57: return "Gefrierender Nieselregen";
-            case 61: case 63: return "Regen";
-            case 65: return "Starker Regen";
-            case 66: case 67: return "Gefrierender Regen";
-            case 71: case 73: case 75: case 77: return "Schnee";
-            case 80: case 81: case 82: return "Regenschauer";
-            case 85: case 86: return "Schneeschauer";
-            case 95: return "Gewitter";
-            case 96: case 99: return "Gewitter mit Hagel";
+            case 0: return "Clear";
+            case 1: return "Mostly clear";
+            case 2: return "Partly cloudy";
+            case 3: return "Overcast";
+            case 45: case 48: return "Fog";
+            case 51: case 53: case 55: return "Drizzle";
+            case 56: case 57: return "Freezing drizzle";
+            case 61: case 63: return "Rain";
+            case 65: return "Heavy rain";
+            case 66: case 67: return "Freezing rain";
+            case 71: case 73: case 75: case 77: return "Snow";
+            case 80: case 81: case 82: return "Rain showers";
+            case 85: case 86: return "Snow showers";
+            case 95: return "Thunderstorm";
+            case 96: case 99: return "Thunderstorm with hail";
             default: return "";
         }
     }
 
-    /** Text einer Adresse laden, höchstens maxBytes (z. B. ein iCal-Kalender). */
+    /** Load the text of an address, at most maxBytes (e.g. an iCal calendar). */
     static String fetch(String url, int maxBytes) throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(10000);
@@ -124,7 +124,7 @@ final class Weather {
                 int n;
                 while ((n = in.read(buf)) > 0) {
                     out.write(buf, 0, n);
-                    if (out.size() > maxBytes) throw new IOException("Zu groß");
+                    if (out.size() > maxBytes) throw new IOException("Too large");
                 }
                 return out.toString(StandardCharsets.UTF_8.name());
             }
