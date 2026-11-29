@@ -1,56 +1,49 @@
 package de.bettertv.launcher;
 
-import static org.junit.Assert.assertEquals;
-
-import org.junit.Test;
-
-import java.util.Arrays;
+import java.text.Collator;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
-public class AppOrderTest {
+/** Reine Sortier-Logik (ohne Android-Abhängigkeiten, damit sie testbar ist). */
+final class AppOrder {
+    private AppOrder() {}
 
-    private static Map<String, String> labels() {
-        Map<String, String> m = new HashMap<>();
-        m.put("com.netflix", "Netflix");
-        m.put("com.youtube", "YouTube");
-        m.put("de.ard", "ARD Mediathek");
-        m.put("de.zdf", "ZDFmediathek");
-        m.put("com.spotify", "Spotify");
-        return m;
+    /**
+     * Angeheftete Apps zuerst (in der gespeicherten Reihenfolge), danach alle übrigen
+     * alphabetisch. Ausgeblendete Apps fallen weg; angeheftete, aber deinstallierte Apps
+     * werden ignoriert.
+     *
+     * @param labels Schlüssel → angezeigter Name aller installierten Apps
+     */
+    static List<String> order(Map<String, String> labels, List<String> pinned, Collection<String> hidden) {
+        List<String> result = new ArrayList<>();
+        for (String key : pinned) {
+            if (labels.containsKey(key) && !hidden.contains(key) && !result.contains(key)) {
+                result.add(key);
+            }
+        }
+        List<String> rest = new ArrayList<>();
+        for (String key : labels.keySet()) {
+            if (!hidden.contains(key) && !result.contains(key)) rest.add(key);
+        }
+        Collator collator = Collator.getInstance(Locale.GERMAN);
+        Collections.sort(rest, (a, b) -> collator.compare(labels.get(a), labels.get(b)));
+        result.addAll(rest);
+        return result;
     }
 
-    @Test
-    public void pinnedFirstInSavedOrderThenAlphabetical() {
-        List<String> order = AppOrder.order(labels(),
-                Arrays.asList("com.youtube", "com.netflix"), Collections.emptySet());
-        assertEquals(Arrays.asList("com.youtube", "com.netflix", "de.ard", "com.spotify", "de.zdf"), order);
-    }
-
-    @Test
-    public void hiddenAndUninstalledAppsAreDropped() {
-        List<String> order = AppOrder.order(labels(),
-                Arrays.asList("gone.app", "com.spotify"), new HashSet<>(Arrays.asList("com.youtube", "com.spotify")));
-        assertEquals(Arrays.asList("de.ard", "com.netflix", "de.zdf"), order);
-    }
-
-    @Test
-    public void moveIsClampedToListBounds() {
-        List<String> pinned = Arrays.asList("a", "b", "c");
-        assertEquals(Arrays.asList("b", "a", "c"), AppOrder.move(pinned, "a", 1));
-        assertEquals(Arrays.asList("a", "b", "c"), AppOrder.move(pinned, "a", -1));
-        assertEquals(Arrays.asList("a", "b", "c"), AppOrder.move(pinned, "c", 5));
-        assertEquals(Arrays.asList("a", "b", "c"), AppOrder.move(pinned, "x", 1));
-    }
-
-    @Test
-    public void weatherFormatting() {
-        assertEquals("0°", Weather.formatTemp(-0.3));
-        assertEquals("13°", Weather.formatTemp(12.6));
-        assertEquals("Partly cloudy", Weather.describe(2));
-        assertEquals("", Weather.describe(1234));
+    /** Verschiebt einen angehefteten Eintrag um {@code delta} Plätze (begrenzt auf die Liste). */
+    static List<String> move(List<String> pinned, String key, int delta) {
+        List<String> copy = new ArrayList<>(pinned);
+        int from = copy.indexOf(key);
+        if (from < 0) return copy;
+        int to = Math.max(0, Math.min(copy.size() - 1, from + delta));
+        copy.remove(from);
+        copy.add(to, key);
+        return copy;
     }
 }
