@@ -1,5 +1,5 @@
 # BetterTV
-
+(soon English)
 **Eine werbefreie, ruhige Startseite für Android TV und Google TV.** Statt Empfehlungs- und
 Werbezeilen: deine Apps, Uhr, Wetter, deine Termine – und ein kleines Pixel-Jump-and-Run.
 
