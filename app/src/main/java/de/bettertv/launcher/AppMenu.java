@@ -10,7 +10,7 @@ import android.widget.Toast;
 import java.util.List;
 import java.util.Set;
 
-/** Gemeinsame Aktionen für eine App (Startansicht und "Alle Apps"). */
+/** Shared actions for an app (home screen and "All apps"). */
 final class AppMenu {
     private AppMenu() {}
 
@@ -19,24 +19,24 @@ final class AppMenu {
             a.startActivity(e.launchIntent);
             new Prefs(a).setLastLaunched(e.packageName);
         } catch (ActivityNotFoundException | SecurityException ex) {
-            Toast.makeText(a, "App lässt sich nicht starten", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, "App can't be started", Toast.LENGTH_SHORT).show();
         }
     }
 
-    /** Menü per langem OK-Druck. {@code changed} lädt danach die Ansicht neu. */
+    /** Menu on long press of OK. {@code changed} reloads the view afterwards. */
     static void show(Activity a, Prefs prefs, AppEntry e, Runnable changed) {
         Sheet sheet = new Sheet(a, e.label);
         if (e.pinned) {
-            sheet.button("Vom Start entfernen", () -> { setPinned(prefs, e.key, false); changed.run(); })
-                 .button("Nach links", () -> { move(prefs, e.key, -1); changed.run(); })
-                 .button("Nach rechts", () -> { move(prefs, e.key, 1); changed.run(); });
+            sheet.button("Remove from home", () -> { setPinned(prefs, e.key, false); changed.run(); })
+                 .button("Move left", () -> { move(prefs, e.key, -1); changed.run(); })
+                 .button("Move right", () -> { move(prefs, e.key, 1); changed.run(); });
         } else {
-            sheet.primary("Zum Start hinzufügen", () -> { setPinned(prefs, e.key, true); changed.run(); });
+            sheet.primary("Add to home", () -> { setPinned(prefs, e.key, true); changed.run(); });
         }
-        sheet.button("Ausblenden", () -> { hide(prefs, e.key); changed.run(); })
-             .button("App-Info", () -> tryStart(a, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+        sheet.button("Hide", () -> { hide(prefs, e.key); changed.run(); })
+             .button("App info", () -> tryStart(a, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                      Uri.parse("package:" + e.packageName))))
-             .button("Abbrechen", null)
+             .button("Cancel", null)
              .show();
     }
 
