@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">BetterTV</string>
-    <string name="hint">Tipp: OK gedrückt halten, um Apps im Dock zu ordnen</string>
-    <string name="all_apps">Alle Apps</string>
-    <string name="apps_hint">OK gedrückt halten: zum Start hinzufügen oder ausblenden</string>
-    <string name="dock_empty">Apps über „Alle Apps“ hinzufügen</string>
-    <string name="settings">Einstellungen</string>
-    <string name="weather_loading">Wetter wird geladen …</string>
-    <string name="weather_off">Wetter: Ort in den Einstellungen wählen</string>
-    <string name="weather_error">Wetter nicht verfügbar</string>
-    <string name="continue_with">WEITER MIT</string>
+    <string name="hint">Tip: Press and hold OK to arrange apps in the dock</string>
+    <string name="all_apps">All Apps</string>
+    <string name="apps_hint">Press and hold OK: add to home or hide</string>
+    <string name="dock_empty">Add apps via "All Apps"</string>
+    <string name="settings">Settings</string>
+    <string name="weather_loading">Loading weather …</string>
+    <string name="weather_off">Weather: choose a location in Settings</string>
+    <string name="weather_error">Weather unavailable</string>
+    <string name="continue_with">CONTINUE WITH</string>
 </resources>
